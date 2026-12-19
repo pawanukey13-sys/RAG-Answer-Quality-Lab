@@ -163,42 +163,20 @@ Run these commands from the project root so the `src` imports and relative paths
 
 ---
 
-## 6. Evaluation Methodology and Actual Results
-
-### Methodology
-
-The evaluation lives in `src/evalu.py` and reads test cases from `evaluation/eval.json`. Each case has a `question` and a list of `expected_terms` that a correct retrieval and answer should contain.
-
-For each question the script retrieves the top 3 chunks (`top_k=3`), generates an answer, and computes:
-
-| Metric | Definition |
-|---|---|
-| **Hit Rate@3** | 1 if at least one single retrieved chunk contains *all* expected terms, otherwise 0. |
-| **MRR** | Reciprocal rank (1/rank) of the first retrieved chunk that contains all expected terms, or 0 if none does. |
-| **Retrieval coverage** | Fraction of expected terms found anywhere in the combined retrieved text. |
-| **Answer coverage** | Fraction of expected terms found in the generated answer. |
-
-Matching is case-insensitive substring matching. Run it with:
-
-```bash
-python -m src.evalu
-```
-
-Results are printed to the console and written to `evaluation/results.csv`.
-
-Results
-
+## 6.Results
 Evaluated on 30 hand-written questions over the indexed collection (7,616 chunks), top-K = 3.
 
-Metric	Value
-Questions	30
-Indexed chunks	7,616
-Hit Rate	0.7
-MRR	0.5333
-Retrieval term coverage	0.5679
-Answer term coverage	 0.4965
-Faithfulness, strict (supported only)	34.5% (10 of 29 reviewed claims)
-Faithfulness, partial counted as half
+
+
+| Metric|	|Value|
+|Questions|	|30|
+|Indexed chunks|	|7,616|
+|Hit Rate|	|0.7|
+|MRR|	|0.5333|
+|Retrieval term coverage|	|0.5679|
+|Answer term coverage|	 |0.4965|
+|Faithfulness, strict (supported only)|	|34.5% (10 of 29 reviewed claims)|
+|Faithfulness, partial counted as half|  |48%%|
 
 ## 7. Known Limitations and Failure Analysis
 
