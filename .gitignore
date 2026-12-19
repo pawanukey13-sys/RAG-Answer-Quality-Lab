@@ -1,0 +1,13 @@
+
+venv/
+__pycache__/
+*.pyc
+chroma_db/
+chromadb
+model_cache/
+.venv/
+.env
+*.log
+# Uploaded documents
+data/raw/
+data/processed/

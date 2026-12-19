@@ -1,0 +1,20 @@
+
+[
+    {
+        "question": "List all programming languages explicitly mentioned in Pawan's resume.",
+        "expected_terms": [
+            "Python",
+            "C++",
+            "JavaScript"
+        ]
+    },
+    {
+        "question": "Which technologies are listed for the AI Learning Assistant project?",
+        "expected_terms": [
+            "FastAPI",
+            "ChromaDB",
+            "Ollama",
+            "Llama 3.2"
+        ]
+    }
+]

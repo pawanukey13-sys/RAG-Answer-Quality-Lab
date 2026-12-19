@@ -1,0 +1,19 @@
+question,answer,hit_rate,mrr,retrieval_coverage,answer_coverage,retrieved_terms,missing_terms
+List all programming languages explicitly mentioned in Pawan's resume.,"The programming languages explicitly mentioned in Pawan's resume are:
+
+1. Python
+2. C++
+3. JavaScript",1,0.5,1.0,1.0,"python, c++, javascript",
+Which technologies are listed for the AI Learning Assistant project?,"The technologies listed for the AI Learning Assistant project are:
+
+1. Python
+2. Data Science: NumPy, Pandas, Scikit-learn, CatBoost, Random Forest, Data Preprocessing, EDA
+3. AI Engineering: FastAPI, REST APIs, ChromaDB, Ollama, Llama 3.2, BGE-M3, Gemini API, Vector Search
+4. Web & Backend: React, Next.js, Node.js, Express.js, MongoDB, JWT Authentication
+5. Tools & Deployment: Git, GitHub, Jupyter Notebook, VS Code
+6. Certifications:
+   - Google AI Essentials – Coursera
+   - NLP – Infosys Springboard
+   - Generative AI – Infosys Springboard
+7. Programming Languages: Python, C++, JavaScript
+8. AI & Machine Learning: Machine Learning, Supervised Learning, Classification, Regression, Model Evaluation",1,1.0,1.0,1.0,"fastapi, chromadb, ollama, llama 3.2",
