@@ -164,20 +164,20 @@ Run these commands from the project root so the `src` imports and relative paths
 ---
 
 ## 6.Results
+## 6. Results
+
 Evaluated on 30 hand-written questions over the indexed collection (7,616 chunks), top-K = 3.
 
-
-
-| Metric|	|Value|
-|Questions|	|30|
-|Indexed chunks|	|7,616|
-|Hit Rate|	|0.7|
-|MRR|	|0.5333|
-|Retrieval term coverage|	|0.5679|
-|Answer term coverage|	 |0.4965|
-|Faithfulness, strict (supported only)|	|34.5% (10 of 29 reviewed claims)|
-|Faithfulness, partial counted as half|  |48%%|
-
+| Metric | Value |
+|---|---|
+| Questions | 30 |
+| Indexed chunks | 7,616 |
+| Hit Rate@3 | 0.70 |
+| MRR | 0.5333 |
+| Retrieval term coverage | 0.5679 |
+| Answer term coverage | 0.4965 |
+| Faithfulness, strict (supported only) | 34.5% (10 of 29 reviewed claims) |
+| Faithfulness, partial counted as half | 48.3% |
 ## 7. Known Limitations and Failure Analysis
 
 ### Observed in the evaluation output
