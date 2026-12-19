@@ -1,0 +1,11 @@
+{
+  "question_count": 30,
+  "top_k": 3,
+  "indexed_chunk_count": 7616,
+  "mean_hit_rate_at_k": 0.7,
+  "mean_mrr": 0.5333,
+  "mean_retrieval_term_coverage": 0.5679,
+  "mean_answer_term_coverage": 0.4965,
+  "faithfulness": "Not measured; requires manual claim-level support review.",
+  "interpretation": "Lexical coverage is not semantic correctness or faithfulness."
+}

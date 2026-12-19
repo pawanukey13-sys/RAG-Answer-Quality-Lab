@@ -1,221 +1,138 @@
+"""
+Evaluate retrieval evidence coverage and lexical answer coverage.
 
-import json
+Important:
+- Hit Rate@K and MRR use relevant chunks defined by expected_terms or expected_sources.
+- Retrieval coverage measures expected-term coverage across all top-K retrieved chunks.
+- Answer coverage is lexical overlap with expected_terms; it is NOT faithfulness.
+- Faithfulness requires claim-level support review and is intentionally not fabricated here.
+"""
 import csv
+import json
 from pathlib import Path
 from statistics import mean
 
-from src.retrivqal import (
-    load_embedding_model,
-    load_vector_database,
-    retrieve_chunks
-)
-
+from src.retrivqal import load_embedding_model, load_vector_database, retrieve_chunks
 from src.generation import generate_answer
 
+ROOT = Path(__file__).resolve().parents[1]
+QUESTIONS_PATH = ROOT / "evaluation" / "eval.json"
+RESULTS_PATH = ROOT / "evaluation" / "results.csv"
+SUMMARY_PATH = ROOT / "evaluation" / "summary.json"
+TOP_K = 3
 
-def calculate_metrics(retrieved_chunks, expected_terms, answer, top_k):
-    """
-    Calculate retrieval and answer coverage metrics.
-    """
 
-    expected_terms = [
-        term.lower() for term in expected_terms
+def calculate_metrics(retrieved_chunks, expected_terms, answer, expected_sources=None):
+    terms = [str(t).casefold() for t in (expected_terms or [])]
+    sources = {str(s).casefold() for s in (expected_sources or [])}
+
+    chunk_texts = [str(c.get("text", "")).casefold() for c in retrieved_chunks]
+    chunk_sources = [
+        str(c.get("metadata", {}).get("source", "")).casefold()
+        for c in retrieved_chunks
     ]
+    combined = " ".join(chunk_texts)
 
-    # Collect retrieved text
-    retrieved_texts = [
-        chunk["text"].lower()
-        for chunk in retrieved_chunks
-    ]
+    found_terms = [t for t in terms if t in combined]
+    retrieval_coverage = len(found_terms) / len(terms) if terms else None
 
-    combined_text = " ".join(retrieved_texts)
-
-    # Check which expected terms were retrieved
-    found_terms = [
-        term for term in expected_terms
-        if term in combined_text
-    ]
-
-    retrieval_coverage = (
-        len(found_terms) / len(expected_terms)
-        if expected_terms else 0
-    )
-
-    # Find the rank of the first fully relevant chunk
+    # A chunk is relevant if it contains at least one annotated expected term
+    # OR its source is explicitly annotated as relevant.
     relevant_ranks = []
-
-    for rank, text in enumerate(retrieved_texts, start=1):
-        if all(term in text for term in expected_terms):
+    for rank, (txt, src) in enumerate(zip(chunk_texts, chunk_sources), start=1):
+        term_match = any(term in txt for term in terms)
+        source_match = bool(sources and src in sources)
+        if term_match or source_match:
             relevant_ranks.append(rank)
 
-    # Hit Rate@K: Did we retrieve the expected evidence?
     hit_rate = int(bool(relevant_ranks))
+    mrr = 1 / relevant_ranks[0] if relevant_ranks else 0.0
 
-    # MRR: Reciprocal rank of the first relevant chunk
-    mrr = (
-        1 / relevant_ranks[0]
-        if relevant_ranks else 0
-    )
-
-    # Check expected terms in generated answer
-    answer_lower = answer.lower()
-
-    answer_found_terms = [
-        term for term in expected_terms
-        if term in answer_lower
-    ]
-
-    answer_coverage = (
-        len(answer_found_terms) / len(expected_terms)
-        if expected_terms else 0
-    )
+    answer_lower = str(answer).casefold()
+    answer_found = [t for t in terms if t in answer_lower]
+    answer_coverage = len(answer_found) / len(terms) if terms else None
 
     return {
-        "hit_rate": hit_rate,
-        "mrr": mrr,
-        "retrieval_coverage": retrieval_coverage,
-        "answer_coverage": answer_coverage,
-        "retrieved_terms": ", ".join(found_terms),
-        "missing_terms": ", ".join(
-            term for term in expected_terms
-            if term not in found_terms
-        )
+        "hit_rate_at_k": hit_rate,
+        "mrr": round(mrr, 4),
+        "retrieval_term_coverage": round(retrieval_coverage, 4) if retrieval_coverage is not None else "",
+        "answer_term_coverage": round(answer_coverage, 4) if answer_coverage is not None else "",
+        "retrieved_terms": "; ".join(found_terms),
+        "missing_terms": "; ".join(t for t in terms if t not in found_terms),
+        "first_relevant_rank": relevant_ranks[0] if relevant_ranks else "",
+        "retrieved_sources": "; ".join(dict.fromkeys(
+            c.get("metadata", {}).get("source", "Unknown") for c in retrieved_chunks
+        )),
     }
 
 
 def run_evaluation():
+    if not QUESTIONS_PATH.exists():
+        raise FileNotFoundError(f"Evaluation dataset not found: {QUESTIONS_PATH}")
 
-    # Step 1: Load test questions
-    questions_path = Path("evaluation/eval.json")
+    cases = json.loads(QUESTIONS_PATH.read_text(encoding="utf-8"))
+    if not cases:
+        raise ValueError("Evaluation dataset is empty.")
 
-    with open(questions_path, "r", encoding="utf-8") as file:
-        test_cases = json.load(file)
-
-    # Step 2: Load models and database once
-    print("Loading embedding model...")
+    print("Loading embedding model and ChromaDB...")
     model = load_embedding_model()
-
     collection = load_vector_database()
+    print(f"Indexed chunks: {collection.count()}")
+    if collection.count() == 0:
+        raise RuntimeError("ChromaDB is empty. Process the PDF collection first.")
 
-    print("Total database chunks:", collection.count())
-
-    results = []
-
-    # Step 3: Evaluate every test question
-    for index, test_case in enumerate(test_cases, start=1):
-
-        query = test_case["question"]
-        expected_terms = test_case["expected_terms"]
-
-        print(f"\n{'=' * 50}")
-        print(f"Test Case {index}: {query}")
-
-        # Retrieve relevant document chunks
-        retrieved_chunks = retrieve_chunks(
-            query,
-            model,
-            collection,
-            top_k=3
-        )
-
-        # Generate an answer using retrieved context
-        response = generate_answer(
-            query,
-            retrieved_chunks
-        )
-
-        answer = response["answer"]
-
-        # Calculate metrics
+    rows = []
+    for i, case in enumerate(cases, 1):
+        question = case["question"]
+        print(f"\n[{i}/{len(cases)}] {question}")
+        chunks = retrieve_chunks(question, model, collection, top_k=TOP_K)
+        response = generate_answer(question, chunks)
+        answer = response.get("answer", "")
         metrics = calculate_metrics(
-            retrieved_chunks,
-            expected_terms,
-            answer,
-            top_k=3
+            chunks, case.get("expected_terms", []), answer,
+            case.get("expected_sources", [])
         )
-
-        print("\nGenerated Answer:")
-        print(answer)
-
-        print("\nEvaluation Metrics:")
-        print(f"Hit Rate@3: {metrics['hit_rate']}")
-        print(f"MRR: {metrics['mrr']:.2f}")
-        print(
-            f"Retrieval Coverage: "
-            f"{metrics['retrieval_coverage']:.2%}"
-        )
-        print(
-            f"Answer Coverage: "
-            f"{metrics['answer_coverage']:.2%}"
-        )
-
-        results.append({
-            "question": query,
+        row = {
+            "question": question,
             "answer": answer,
-            **metrics
-        })
+            **metrics,
+            "faithfulness": "",  # Fill only after human claim-support review.
+            "notes": case.get("notes", ""),
+        }
+        rows.append(row)
+        print(f"Hit Rate@{TOP_K}: {metrics['hit_rate_at_k']}")
+        print(f"MRR: {metrics['mrr']:.4f}")
+        print(f"Retrieval term coverage: {metrics['retrieval_term_coverage']}")
+        print(f"Answer term coverage: {metrics['answer_term_coverage']}")
+        print("Faithfulness: NOT AUTOMATICALLY SCORED (manual review required)")
 
-    # Step 4: Calculate average metrics
-    print(f"\n{'=' * 50}")
-    print("OVERALL EVALUATION RESULTS")
-
-    average_hit_rate = mean(
-        result["hit_rate"] for result in results
-    )
-
-    average_mrr = mean(
-        result["mrr"] for result in results
-    )
-
-    average_retrieval_coverage = mean(
-        result["retrieval_coverage"] for result in results
-    )
-
-    average_answer_coverage = mean(
-        result["answer_coverage"] for result in results
-    )
-
-    print(f"Average Hit Rate@3: {average_hit_rate:.2%}")
-    print(f"Average MRR: {average_mrr:.2f}")
-    print(
-        f"Average Retrieval Coverage: "
-        f"{average_retrieval_coverage:.2%}"
-    )
-    print(
-        f"Average Answer Coverage: "
-        f"{average_answer_coverage:.2%}"
-    )
-
-    # Step 5: Save results to CSV
-    output_path = Path("evaluation/results.csv")
-
-    fieldnames = [
-        "question",
-        "answer",
-        "hit_rate",
-        "mrr",
-        "retrieval_coverage",
-        "answer_coverage",
-        "retrieved_terms",
-        "missing_terms"
-    ]
-
-    with open(
-        output_path,
-        "w",
-        newline="",
-        encoding="utf-8"
-    ) as file:
-
-        writer = csv.DictWriter(
-            file,
-            fieldnames=fieldnames
-        )
-
+    fields = list(rows[0].keys())
+    RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with RESULTS_PATH.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(results)
+        writer.writerows(rows)
 
-    print(f"\nResults saved to: {output_path}")
+    def avg(key):
+        vals = [float(r[key]) for r in rows if r[key] != ""]
+        return round(mean(vals), 4) if vals else None
+
+    summary = {
+        "question_count": len(rows),
+        "top_k": TOP_K,
+        "indexed_chunk_count": collection.count(),
+        "mean_hit_rate_at_k": avg("hit_rate_at_k"),
+        "mean_mrr": avg("mrr"),
+        "mean_retrieval_term_coverage": avg("retrieval_term_coverage"),
+        "mean_answer_term_coverage": avg("answer_term_coverage"),
+        "faithfulness": "Not measured; requires manual claim-level support review.",
+        "interpretation": "Lexical coverage is not semantic correctness or faithfulness."
+    }
+    SUMMARY_PATH.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print("\nSummary:")
+    print(json.dumps(summary, indent=2))
+    print(f"\nSaved: {RESULTS_PATH}")
+    print(f"Saved: {SUMMARY_PATH}")
 
 
 if __name__ == "__main__":

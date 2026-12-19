@@ -1,20 +1,123 @@
 
 [
-    {
-        "question": "List all programming languages explicitly mentioned in Pawan's resume.",
-        "expected_terms": [
-            "Python",
-            "C++",
-            "JavaScript"
-        ]
-    },
-    {
-        "question": "Which technologies are listed for the AI Learning Assistant project?",
-        "expected_terms": [
-            "FastAPI",
-            "ChromaDB",
-            "Ollama",
-            "Llama 3.2"
-        ]
-    }
+  {
+    "question": "What programming languages are explicitly mentioned in Pawan's resume?",
+    "expected_terms": ["Python", "C++", "JavaScript"]
+  },
+  {
+    "question": "Which machine learning algorithms are mentioned in Pawan's resume?",
+    "expected_terms": ["CatBoost", "Random Forest", "Logistic Regression"]
+  },
+  {
+    "question": "Which frameworks and libraries are listed in Pawan's technical skills?",
+    "expected_terms": ["React", "Next.js", "Node.js", "Express.js", "Scikit-learn"]
+  },
+  {
+    "question": "What is Pawan's current educational qualification?",
+    "expected_terms": ["Master of Computer Applications", "MCA"]
+  },
+  {
+    "question": "Which institution is Pawan currently studying at?",
+    "expected_terms": ["NIT Raipur", "National Institute of Technology Raipur"]
+  },
+  {
+    "question": "What is the name of Pawan's AI learning project?",
+    "expected_terms": ["AI Learning Assistant", "Personalized RAG Learning Platform"]
+  },
+  {
+    "question": "Which technologies are explicitly listed for the AI Learning Assistant project?",
+    "expected_terms": ["Python", "FastAPI", "ChromaDB", "Ollama", "Llama 3.2"]
+  },
+  {
+    "question": "Which database technologies are mentioned in Pawan's projects?",
+    "expected_terms": ["MongoDB", "ChromaDB"]
+  },
+  {
+    "question": "Which deployment platforms are mentioned in Pawan's project descriptions?",
+    "expected_terms": ["Render", "Vercel"]
+  },
+  {
+    "question": "Which certifications are listed in Pawan's academic CV?",
+    "expected_terms": ["Google AI Essentials", "Natural Language Processing", "Generative AI", "Infosys Springboard", "Coursera"]
+  },
+  {
+    "question": "What problem does the EcoAware project aim to address?",
+    "expected_terms": ["environmental awareness", "environmental data analytics", "climate change"]
+  },
+  {
+    "question": "Which frontend technologies are used in the EcoAware project?",
+    "expected_terms": ["React"]
+  },
+  {
+    "question": "Which backend technologies are used in the EcoAware project?",
+    "expected_terms": ["Node.js", "Express.js"]
+  },
+  {
+    "question": "Which authentication mechanism is implemented in the EcoAware project?",
+    "expected_terms": ["JWT", "JSON Web Token"]
+  },
+  {
+    "question": "Which API powers the AI assistant in the EcoAware project?",
+    "expected_terms": ["Gemini API", "Gemini"]
+  },
+  {
+    "question": "Which machine learning algorithms are used in the Predictive Health Diagnostics project?",
+    "expected_terms": ["CatBoost", "Random Forest", "Logistic Regression"]
+  },
+  {
+    "question": "What is the purpose of the Predictive Health Diagnostics project?",
+    "expected_terms": ["disease risk prediction", "clinical datasets"]
+  },
+  {
+    "question": "Which machine learning techniques are used in the Fake News Detection project?",
+    "expected_terms": ["TF-IDF", "Naive Bayes", "Logistic Regression"]
+  },
+  {
+    "question": "Which text feature extraction technique is used in the Fake News Detection project?",
+    "expected_terms": ["TF-IDF", "Term Frequency-Inverse Document Frequency"]
+  },
+  {
+    "question": "What functionality does the YouTube Ad Skipper browser extension provide?",
+    "expected_terms": ["skip YouTube advertisements", "Chrome extension"]
+  },
+  {
+    "question": "What are the important operations performed in a Genetic Algorithm?",
+    "expected_terms": ["encoding", "fitness evaluation", "selection", "crossover", "mutation", "inversion", "convergence test"]
+  },
+  {
+    "question": "What are the three reproduction operators used in Genetic Algorithms?",
+    "expected_terms": ["crossover", "mutation", "inversion"]
+  },
+  {
+    "question": "What is the purpose of crossover in a Genetic Algorithm?",
+    "expected_terms": ["exchange of genes", "two parents", "offspring"]
+  },
+  {
+    "question": "Name the common crossover techniques used in binary-coded Genetic Algorithms.",
+    "expected_terms": ["single-point crossover", "two-point crossover", "multi-point crossover", "uniform crossover", "half-uniform crossover"]
+  },
+  {
+    "question": "What is SQL and what is it used for?",
+    "expected_terms": ["Structured Query Language", "access", "manipulate data"]
+  },
+  {
+    "question": "What are the four CRUD operations in SQL?",
+    "expected_terms": ["Create", "Read", "Update", "Delete"]
+  },
+  {
+    "question": "What is the difference between SQL and MySQL?",
+    "expected_terms": ["query language", "relational database management system", "RDBMS"]
+  },
+  {
+    "question": "What are the major categories of SQL commands?",
+    "expected_terms": ["DDL", "DQL", "DML", "DCL", "TCL"]
+  },
+  {
+    "question": "What is the purpose of an operating system?",
+    "expected_terms": ["manage computer resources", "hardware", "software", "interface"]
+  },
+  {
+    "question": "What are the main responsibilities of an operating system?",
+    "expected_terms": ["process management", "memory management", "file management", "device management"]
+  }
 ]
