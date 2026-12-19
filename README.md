@@ -235,7 +235,3 @@ What this shows: for these two questions the right evidence was retrieved in the
 - Add index management: per-document collections or IDs, delete or reset controls, and duplicate detection by content hash.
 
 ---
-
-## License
-
-No license has been specified yet. Add a `LICENSE` file if you want others to be able to reuse the code.
