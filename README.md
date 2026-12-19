@@ -186,21 +186,19 @@ python -m src.evalu
 
 Results are printed to the console and written to `evaluation/results.csv`.
 
-### Actual results
+Results
 
-The committed test set has **2 questions**, run against a single indexed document (a resume PDF):
+Evaluated on 30 hand-written questions over the indexed collection (7,616 chunks), top-K = 3.
 
-| # | Question | Expected terms | Hit@3 | MRR | Retrieval coverage | Answer coverage |
-|---|---|---|---|---|---|---|
-| 1 | List all programming languages explicitly mentioned in the resume | Python, C++, JavaScript | 1 | 0.50 | 100% | 100% |
-| 2 | Which technologies are listed for the AI Learning Assistant project? | FastAPI, ChromaDB, Ollama, Llama 3.2 | 1 | 1.00 | 100% | 100% |
-| | **Average** | | **100%** | **0.75** | **100%** | **100%** |
-
-What this shows: for these two questions the right evidence was retrieved in the top 3, and every expected term appeared in the answer. For question 1 the first chunk containing all three languages was ranked second, not first, which is why MRR is 0.50.
-
-**Please read these numbers with care.** Two questions on one document is a smoke test, not a benchmark. The scores show the pipeline works end to end; they do not support claims about accuracy in general.
-
----
+Metric	Value
+Questions	30
+Indexed chunks	7,616
+Hit Rate	0.7
+MRR	0.5333
+Retrieval term coverage	0.5679
+Answer term coverage	 0.4965
+Faithfulness, strict (supported only)	34.5% (10 of 29 reviewed claims)
+Faithfulness, partial counted as half
 
 ## 7. Known Limitations and Failure Analysis
 
